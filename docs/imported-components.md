@@ -1,6 +1,6 @@
 # Imported Components
 
-This repository imports non-desktop setup intent from `arch_auto_setup`, adapted for ML4W.
+This repository includes non-desktop setup intent originally migrated from `arch_auto_setup`, adapted for ML4W.
 
 ## Dotfiles Integration
 

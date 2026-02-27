@@ -2,7 +2,7 @@
 {
   home.sessionVariables = {
     EDITOR = "nvim";
-    TERMINAL = "kitty";
+    TERMINAL = "ghostty";
   };
 }
 

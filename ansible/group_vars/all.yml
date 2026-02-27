@@ -87,7 +87,7 @@ ml4w_pacman_packages:
   - qt6-virtualkeyboard
   - qt6-multimedia-ffmpeg
   - gvfs-mtp
-  - kitty
+  - ghostty
   - wlogout
   - vlc
   - nwg-dock-hyprland

@@ -1,20 +1,50 @@
 # ML4W OS - Dotfiles for Hyprland
 
-An advanced configuration of Hyprland for Arch Linux based distributions. Full featured desktop environment based on the dynamic tiling window manager Hyprland with adaptive material color themes based on the selected wallpaper for all components. Including a comprehensive selection of apps with the ability to customize the configuration to your personal needs.
+An Ansible-managed Hyprland setup based on ML4W dotfiles, with optional Nix/Home Manager integration and a personal dotfiles overlay.
 
 <img width="2560" height="1440" alt="image" src="https://ml4w.com/os/dotfiles2110.jpg" />
 
-## Installation and Documentation
+## What This Repo Does
 
-You can find all installation options in the documentation of the ML4W OS for Hyprland here:<br><b>https://ml4w.com/os/</b>
+- Applies ML4W desktop dotfiles as the base layer.
+- Installs Arch packages (including AUR packages via `paru`).
+- Optionally installs and applies Nix + Home Manager.
+- Applies personal non-desktop dotfiles from `git@github.com:usamaimdadsian/dotfiles.git` using `stow --adopt`.
 
-## Ansible + Personal Dotfiles Overlay
+## Quick Start (Ansible First)
 
-This repository now includes an Ansible workflow (`make apply`) with optional Nix/Home Manager support.
-It applies:
+1. Install prerequisites:
+```sh
+sudo pacman -S --needed ansible git make
+```
 
-- ML4W desktop dotfiles as the base layer.
-- Personal dotfiles from `git@github.com:usamaimdadsian/dotfiles.git` as a non-desktop overlay via `stow --adopt`.
+2. Install Ansible collections:
+```sh
+make bootstrap
+```
+
+3. Review and edit configuration:
+- `ansible/group_vars/all.yml`
+
+4. Dry run:
+```sh
+make check
+```
+
+5. Apply:
+```sh
+make apply
+```
+
+## Key Configuration Variables
+
+- `ml4w_enable_nix`
+- `ml4w_enable_home_manager`
+- `ml4w_enable_aur`
+- `ml4w_personal_dotfiles_enabled`
+- `ml4w_personal_dotfiles_repo`
+- `ml4w_personal_dotfiles_stow_paths`
+- `ml4w_desktop_protected_paths`
 
 Protected ML4W desktop paths are not allowed in the personal overlay:
 
@@ -25,34 +55,17 @@ Protected ML4W desktop paths are not allowed in the personal overlay:
 - `.config/ml4w`
 - `.config/waypaper`
 
-By default, personal overlay paths are:
+Default personal overlay paths:
 
 - `.bashrc`, `.zshrc`, `.tmux.conf`
 - `.config/alacritty`, `.config/ghostty`, `.config/mpv`
 - `.config/systemd`, `.config/nvim`
 
-You can tune these in `ansible/group_vars/all.yml`.
+## Upstream ML4W
 
-### Quick Installation
-
-Copy one of the following commands into your terminal:
-
-```sh
-bash <(curl -s https://ml4w.com/os/stable) # Stable Release
-```
-
-```sh
-bash <(curl -s https://ml4w.com/os/rolling) # Rolling Release
-```
-Arch, Fedora and openSuse Tumblweed are directly supported.
-
-### Test and install with the ML4W OS Live ISO
-
-Test the ML4W OS without risk on your computer or in a Virtual Machine with the ML4W Live ISO.
-
-<a href="https://ml4w.com/iso/ml4w-os/ml4w-os-2.11.0-x86_64.iso">Download the ML4W ISO</a>
-
-You can install the ML4W OS on your hard drive with the command `sudo install-ml4w-os` (BETA).
+This repository started from ML4W dotfiles. Upstream project and documentation:
+- https://ml4w.com/os/
+- https://github.com/mylinuxforwork/dotfiles
 
 ## Special Thanks
 
