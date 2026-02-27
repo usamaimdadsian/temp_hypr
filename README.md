@@ -8,6 +8,31 @@ An advanced configuration of Hyprland for Arch Linux based distributions. Full f
 
 You can find all installation options in the documentation of the ML4W OS for Hyprland here:<br><b>https://ml4w.com/os/</b>
 
+## Ansible + Personal Dotfiles Overlay
+
+This repository now includes an Ansible workflow (`make apply`) with optional Nix/Home Manager support.
+It applies:
+
+- ML4W desktop dotfiles as the base layer.
+- Personal dotfiles from `git@github.com:usamaimdadsian/dotfiles.git` as a non-desktop overlay via `stow --adopt`.
+
+Protected ML4W desktop paths are not allowed in the personal overlay:
+
+- `.config/hypr`
+- `.config/waybar`
+- `.config/wlogout`
+- `.config/swaync`
+- `.config/ml4w`
+- `.config/waypaper`
+
+By default, personal overlay paths are:
+
+- `.bashrc`, `.zshrc`, `.tmux.conf`
+- `.config/alacritty`, `.config/ghostty`, `.config/mpv`
+- `.config/systemd`, `.config/nvim`
+
+You can tune these in `ansible/group_vars/all.yml`.
+
 ### Quick Installation
 
 Copy one of the following commands into your terminal:

@@ -1,0 +1,28 @@
+---
+- name: Check if Nix daemon profile exists
+  ansible.builtin.stat:
+    path: /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
+  register: nix_daemon_profile
+
+- name: Install Nix daemon
+  ansible.builtin.shell: sh <(curl -L https://nixos.org/nix/install) --daemon
+  args:
+    executable: /bin/bash
+  when: not nix_daemon_profile.stat.exists
+
+- name: Ensure Nix profile loaded in bash
+  become: false
+  ansible.builtin.lineinfile:
+    path: "{{ ansible_env.HOME }}/.bashrc"
+    line: ". /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh"
+    create: true
+    state: present
+
+- name: Ensure Nix profile loaded in zsh
+  become: false
+  ansible.builtin.lineinfile:
+    path: "{{ ansible_env.HOME }}/.zshrc"
+    line: ". /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh"
+    create: true
+    state: present
+

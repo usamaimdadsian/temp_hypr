@@ -1,0 +1,138 @@
+---
+- name: Ensure parent directory for personal dotfiles exists
+  ansible.builtin.file:
+    path: "{{ ml4w_personal_dotfiles_dest | dirname }}"
+    state: directory
+    mode: "0755"
+
+- name: Clone or update personal dotfiles repository
+  block:
+    - name: Clone/update personal dotfiles using configured URL
+      ansible.builtin.git:
+        repo: "{{ ml4w_personal_dotfiles_repo }}"
+        dest: "{{ ml4w_personal_dotfiles_dest }}"
+        version: "{{ ml4w_personal_dotfiles_branch }}"
+        update: true
+  rescue:
+    - name: Clone/update personal dotfiles using GitHub HTTPS fallback
+      ansible.builtin.git:
+        repo: "{{ ml4w_personal_dotfiles_repo | regex_replace('^git@github.com:', 'https://github.com/') }}"
+        dest: "{{ ml4w_personal_dotfiles_dest }}"
+        version: "{{ ml4w_personal_dotfiles_branch }}"
+        update: true
+
+- name: Validate selected stow paths do not overlap protected desktop paths
+  ansible.builtin.shell: |
+    set -euo pipefail
+    path="{{ item }}"
+    while IFS= read -r protected; do
+      if [[ "$path" == "$protected" || "$path" == "$protected/"* ]]; then
+        echo "stow path '$path' overlaps protected path '$protected'"
+        exit 1
+      fi
+    done <<'EOF'
+    {% for protected in ml4w_desktop_protected_paths %}
+    {{ protected }}
+    {% endfor %}
+    EOF
+  args:
+    executable: /bin/bash
+  changed_when: false
+  loop: "{{ ml4w_personal_dotfiles_stow_paths }}"
+
+- name: Ensure protected desktop paths are absent in personal repo
+  ansible.builtin.stat:
+    path: "{{ ml4w_personal_dotfiles_dest }}/{{ item }}"
+  loop: "{{ ml4w_desktop_protected_paths }}"
+  register: personal_protected_stats
+
+- name: Abort when personal repo contains ML4W desktop paths
+  ansible.builtin.fail:
+    msg: "Personal dotfiles contains protected desktop path '{{ item.item }}'. Remove it from personal repo before applying."
+  loop: "{{ personal_protected_stats.results }}"
+  when: item.stat.exists
+
+- name: Create backup root for pre-adopt files
+  ansible.builtin.file:
+    path: "{{ ml4w_personal_dotfiles_backup_dir }}"
+    state: directory
+    mode: "0755"
+
+- name: Build temporary curated stow package from selected paths
+  ansible.builtin.shell: |
+    set -euo pipefail
+    tmpdir="$(mktemp -d /tmp/ml4w-stow.XXXXXX)"
+    pkgdir="$tmpdir/personal"
+    mkdir -p "$pkgdir"
+    while IFS= read -r rel; do
+      src="{{ ml4w_personal_dotfiles_dest }}/$rel"
+      if [ -e "$src" ] || [ -L "$src" ]; then
+        mkdir -p "$pkgdir/$(dirname "$rel")"
+        cp -a "$src" "$pkgdir/$rel"
+      fi
+    done <<'EOF'
+    {% for rel in ml4w_personal_dotfiles_stow_paths %}
+    {{ rel }}
+    {% endfor %}
+    EOF
+    echo "$tmpdir"
+  args:
+    executable: /bin/bash
+  register: stow_tempdir
+  changed_when: false
+
+- name: Backup existing files before stow adopt
+  ansible.builtin.shell: |
+    set -euo pipefail
+    while IFS= read -r rel; do
+      target="{{ ansible_env.HOME }}/$rel"
+      backup="{{ ml4w_personal_dotfiles_backup_dir }}/$rel"
+      if [ -e "$target" ] || [ -L "$target" ]; then
+        mkdir -p "$(dirname "$backup")"
+        cp -a "$target" "$backup"
+      fi
+    done <<'EOF'
+    {% for rel in ml4w_personal_dotfiles_stow_paths %}
+    {{ rel }}
+    {% endfor %}
+    EOF
+  args:
+    executable: /bin/bash
+  changed_when: false
+
+- name: Remove ML4W symlinks for overlay paths before adopt
+  ansible.builtin.shell: |
+    set -euo pipefail
+    while IFS= read -r rel; do
+      target="{{ ansible_env.HOME }}/$rel"
+      if [ -L "$target" ]; then
+        link_target="$(readlink -f "$target" || true)"
+        if [[ "$link_target" == "{{ ml4w_repo_root }}"* ]]; then
+          rm -f "$target"
+        fi
+      fi
+    done <<'EOF'
+    {% for rel in ml4w_personal_dotfiles_stow_paths %}
+    {{ rel }}
+    {% endfor %}
+    EOF
+  args:
+    executable: /bin/bash
+  changed_when: false
+
+- name: Apply personal dotfiles with stow adopt
+  ansible.builtin.command: >
+    stow -v --target {{ ansible_env.HOME }} {% if ml4w_personal_dotfiles_stow_adopt %}--adopt {% endif %}personal
+  args:
+    chdir: "{{ stow_tempdir.stdout }}"
+  register: stow_apply
+  changed_when: "'LINK:' in stow_apply.stdout or 'UNLINK:' in stow_apply.stdout or 'MV:' in stow_apply.stdout"
+
+- name: Restore personal dotfiles repository working tree after adopt
+  ansible.builtin.command: git -C {{ ml4w_personal_dotfiles_dest }} restore .
+  changed_when: false
+
+- name: Remove temporary curated stow package
+  ansible.builtin.file:
+    path: "{{ stow_tempdir.stdout }}"
+    state: absent

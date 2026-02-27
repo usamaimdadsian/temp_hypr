@@ -1,0 +1,73 @@
+---
+- name: Install packaged matugen binary
+  become: false
+  ansible.builtin.copy:
+    src: "{{ ml4w_repo_root }}/setup/packages/matugen"
+    dest: "{{ ansible_env.HOME }}/.local/bin/matugen"
+    mode: "0755"
+    remote_src: true
+
+- name: Install fonts into system font directory
+  ansible.builtin.copy:
+    src: "{{ item }}"
+    dest: /usr/share/fonts/
+    remote_src: true
+    mode: preserve
+  loop:
+    - "{{ ml4w_repo_root }}/setup/fonts/FiraCode"
+    - "{{ ml4w_repo_root }}/setup/fonts/Fira_Sans"
+    - "{{ ml4w_repo_root }}/setup/fonts/Material-Icons"
+  when: ml4w_fonts_install_system
+
+- name: Ensure user icon directories are absent before refresh
+  become: false
+  ansible.builtin.file:
+    path: "{{ ansible_env.HOME }}/.local/share/icons/{{ item }}"
+    state: absent
+  loop:
+    - Colloid
+    - Colloid-Dark
+    - Colloid-Light
+  when: ml4w_icons_install_user
+
+- name: Install Colloid icon theme
+  become: false
+  ansible.builtin.unarchive:
+    src: "{{ ml4w_repo_root }}/setup/icons/01-Colloid.tar.xz"
+    dest: "{{ ansible_env.HOME }}/.local/share/icons/"
+    remote_src: true
+  when: ml4w_icons_install_user
+
+- name: Remove heavy Colloid actions subset
+  become: false
+  ansible.builtin.file:
+    path: "{{ ansible_env.HOME }}/.local/share/icons/Colloid/{{ item }}"
+    state: absent
+  loop:
+    - actions
+    - actions@2x
+  when: ml4w_icons_install_user
+
+- name: Remove existing Arc cursor themes
+  become: false
+  ansible.builtin.file:
+    path: "{{ ansible_env.HOME }}/.local/share/icons/{{ item }}"
+    state: absent
+  loop:
+    - ArcAurora-cursors
+    - ArcDusk-cursors
+    - ArcStarry-cursors
+  when: ml4w_cursors_install_user
+
+- name: Install Arc cursor themes
+  become: false
+  ansible.builtin.unarchive:
+    src: "{{ ml4w_repo_root }}/setup/cursors/{{ item }}"
+    dest: "{{ ansible_env.HOME }}/.local/share/icons/"
+    remote_src: true
+  loop:
+    - ArcAurora-cursors.zip
+    - ArcDusk-cursors.zip
+    - ArcStarry-cursors.zip
+  when: ml4w_cursors_install_user
+

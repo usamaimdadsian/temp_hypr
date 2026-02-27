@@ -1,0 +1,22 @@
+---
+- name: Configure ML4W workstation
+  hosts: localhost
+  gather_facts: true
+  become: true
+
+  roles:
+    - role: bootstrap_arch
+    - role: pacman_base
+    - role: aur_helper
+      when: ml4w_enable_aur
+    - role: nix_install
+      when: ml4w_enable_nix
+    - role: home_manager
+      when: ml4w_enable_nix and ml4w_enable_home_manager
+    - role: dotfiles_link
+      become: false
+    - role: personal_dotfiles
+      become: false
+      when: ml4w_personal_dotfiles_enabled
+    - role: ml4w_assets
+    - role: post_setup

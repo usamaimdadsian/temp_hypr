@@ -1,0 +1,19 @@
+---
+- name: Update XDG user directories
+  become: false
+  ansible.builtin.command: xdg-user-dirs-update
+  changed_when: false
+
+- name: Install ML4W applications from upstream installers
+  become: false
+  ansible.builtin.shell: bash -c "$(curl -s {{ item }})"
+  args:
+    executable: /bin/bash
+  loop:
+    - https://raw.githubusercontent.com/mylinuxforwork/dotfiles-welcome/master/setup.sh
+    - https://raw.githubusercontent.com/mylinuxforwork/dotfiles-settings/master/setup.sh
+    - https://raw.githubusercontent.com/mylinuxforwork/dotfiles-sidebar/master/setup.sh
+    - https://raw.githubusercontent.com/mylinuxforwork/dotfiles-calendar/master/setup.sh
+    - https://raw.githubusercontent.com/mylinuxforwork/hyprland-settings/master/setup.sh
+  when: ml4w_allow_remote_installers
+

@@ -1,0 +1,142 @@
+ml4w_user: "{{ ansible_user_id }}"
+ml4w_repo_root: "{{ playbook_dir | dirname }}"
+ml4w_dotfiles_mode: symlink
+
+ml4w_enable_aur: true
+ml4w_aur_helper: paru
+ml4w_enable_nix: true
+ml4w_enable_home_manager: true
+ml4w_allow_remote_installers: false
+
+ml4w_fonts_install_system: true
+ml4w_icons_install_user: true
+ml4w_cursors_install_user: true
+
+ml4w_home_configuration: ml4w
+ml4w_personal_dotfiles_enabled: true
+ml4w_personal_dotfiles_repo: git@github.com:usamaimdadsian/dotfiles.git
+ml4w_personal_dotfiles_dest: "{{ ansible_env.HOME }}/.dotfiles"
+ml4w_personal_dotfiles_branch: main
+ml4w_personal_dotfiles_stow_adopt: true
+ml4w_personal_dotfiles_backup_dir: "{{ ansible_env.HOME }}/.local/state/ml4w-dotfiles-backup/{{ ansible_date_time.iso8601_basic_short }}"
+ml4w_personal_dotfiles_stow_paths:
+  - .bashrc
+  - .zshrc
+  - .tmux.conf
+  - .config/alacritty
+  - .config/ghostty
+  - .config/mpv
+  - .config/systemd
+  - .config/nvim
+ml4w_personal_dotfiles_excluded_paths:
+  - .config/konsave
+ml4w_desktop_protected_paths:
+  - .config/hypr
+  - .config/waybar
+  - .config/wlogout
+  - .config/swaync
+  - .config/ml4w
+  - .config/waypaper
+
+ml4w_pacman_packages:
+  - wget
+  - curl
+  - git
+  - rsync
+  - unzip
+  - tar
+  - jq
+  - flatpak
+  - vim
+  - inotify-tools
+  - gnome-themes-extra
+  - udisks2
+  - gvfs
+  - udiskie
+  - hyprpaper
+  - hyprlock
+  - hypridle
+  - hyprpicker
+  - xdg-desktop-portal-hyprland
+  - hyprland
+  - libnotify
+  - qt5-wayland
+  - qt6-wayland
+  - uwsm
+  - python-pip
+  - python-gobject
+  - python-screeninfo
+  - nm-connection-editor
+  - network-manager-applet
+  - imagemagick
+  - polkit-gnome
+  - pacman-contrib
+  - loupe
+  - power-profiles-daemon
+  - waypaper
+  - swaync
+  - eza
+  - python-pywalfox
+  - tesseract-data-eng
+  - otf-font-awesome
+  - ttf-firacode-nerd
+  - ttf-jetbrains-mono-nerd
+  - tty-clock
+  - swww
+  - qt6-svg
+  - qt6-virtualkeyboard
+  - qt6-multimedia-ffmpeg
+  - gvfs-mtp
+  - kitty
+  - wlogout
+  - vlc
+  - nwg-dock-hyprland
+  - nwg-displays
+  - waybar
+  - rofi
+  - nwg-look
+  - pavucontrol
+  - neovim
+  - blueman
+  - qt6ct
+  - nautilus
+  - gnome-text-editor
+  - firefox
+  - xdg-user-dirs
+  - xdg-desktop-portal-gtk
+  - figlet
+  - fastfetch
+  - htop
+  - xclip
+  - zsh
+  - fzf
+  - brightnessctl
+  - tumbler
+  - slurp
+  - cliphist
+  - grim
+  - breeze
+  - tesseract
+  - wl-clipboard
+  - btop
+  - gum
+  - base-devel
+  - stow
+
+ml4w_aur_packages:
+  - grimblast-git
+
+ml4w_nix_home_packages:
+  - fd
+  - ripgrep
+  - bat
+  - tree
+  - zoxide
+  - lazygit
+
+ml4w_protected_configs:
+  - hypr
+  - waypaper
+  - gtk-3.0
+  - gtk-4.0
+  - ml4w

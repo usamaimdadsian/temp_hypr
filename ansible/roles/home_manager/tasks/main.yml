@@ -1,0 +1,10 @@
+---
+- name: Apply Home Manager flake
+  become: false
+  ansible.builtin.command: >
+    nix --extra-experimental-features "nix-command flakes" run home-manager/master
+    -- switch --impure --flake {{ ml4w_repo_root }}/nix#{{ ml4w_home_configuration }}
+  environment:
+    USER: "{{ ml4w_user }}"
+    HOME: "{{ ansible_env.HOME }}"
+

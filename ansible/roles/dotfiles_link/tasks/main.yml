@@ -1,0 +1,74 @@
+---
+- name: Ensure ~/.config exists
+  ansible.builtin.file:
+    path: "{{ ansible_env.HOME }}/.config"
+    state: directory
+    mode: "0755"
+
+- name: Discover top-level dotfiles (except .config)
+  ansible.builtin.find:
+    paths: "{{ ml4w_repo_root }}/dotfiles"
+    recurse: false
+    hidden: true
+  register: top_level_dotfiles
+
+- name: Link top-level dotfiles into home
+  ansible.builtin.file:
+    src: "{{ item.path }}"
+    dest: "{{ ansible_env.HOME }}/{{ item.path | basename }}"
+    state: link
+    force: true
+  loop: "{{ top_level_dotfiles.files }}"
+  when: item.path | basename != ".config"
+
+- name: Discover .config directories in repo
+  ansible.builtin.find:
+    paths: "{{ ml4w_repo_root }}/dotfiles/.config"
+    recurse: false
+    file_type: directory
+    hidden: true
+  register: config_dirs
+
+- name: Check state of config directory targets
+  ansible.builtin.stat:
+    path: "{{ ansible_env.HOME }}/.config/{{ item.path | basename }}"
+  loop: "{{ config_dirs.files }}"
+  register: config_dir_stats
+
+- name: Link .config directories when safe
+  ansible.builtin.file:
+    src: "{{ item.item.path }}"
+    dest: "{{ ansible_env.HOME }}/.config/{{ item.item.path | basename }}"
+    state: link
+    force: true
+  loop: "{{ config_dir_stats.results }}"
+  when:
+    - item.item.path | basename not in ml4w_protected_configs
+    - (not item.stat.exists) or (item.stat.islnk | default(false))
+
+- name: Link protected .config directories only when absent
+  ansible.builtin.file:
+    src: "{{ item.item.path }}"
+    dest: "{{ ansible_env.HOME }}/.config/{{ item.item.path | basename }}"
+    state: link
+  loop: "{{ config_dir_stats.results }}"
+  when:
+    - item.item.path | basename in ml4w_protected_configs
+    - not item.stat.exists
+
+- name: Discover root files in .config
+  ansible.builtin.find:
+    paths: "{{ ml4w_repo_root }}/dotfiles/.config"
+    recurse: false
+    file_type: file
+    hidden: true
+  register: config_root_files
+
+- name: Link root files in .config
+  ansible.builtin.file:
+    src: "{{ item.path }}"
+    dest: "{{ ansible_env.HOME }}/.config/{{ item.path | basename }}"
+    state: link
+    force: true
+  loop: "{{ config_root_files.files }}"
+

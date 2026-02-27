@@ -1,0 +1,7 @@
+---
+- name: Install Arch packages
+  community.general.pacman:
+    name: "{{ ml4w_pacman_packages }}"
+    state: present
+    update_cache: true
+
